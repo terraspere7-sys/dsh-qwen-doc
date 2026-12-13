@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二分查找 · 区间语义与边界（示例文档）</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --ink: #1f2328;
+    --ink-soft: #4a5259;
+    --ink-light: #6b7480;
+    --line: #e3e6ea;
+    --line-soft: #eef1f4;
+    --accent: #b4472e;
+    --accent-soft: #fdf4f1;
+    --blue: #2f5d8a;
+    --blue-soft: #f2f7fb;
+    --warn: #9a6a12;
+    --warn-soft: #fdf8ee;
+    --bg: #fbfaf7;
+    --paper: #ffffff;
+    --code-bg: #f6f7f9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Songti SC", "SimSun", "Source Han Serif SC", Georgia, serif;
+    font-size: 16.5px;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+  }
+  .layout { display: flex; max-width: 1240px; margin: 0 auto; }
+  aside {
+    width: 240px; flex: 0 0 240px; padding: 40px 20px 60px 24px;
+    position: sticky; top: 0; align-self: flex-start; max-height: 100vh; overflow-y: auto;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  aside .toc-title { font-size: 12px; letter-spacing: .18em; color: var(--ink-light); text-transform: uppercase; margin-bottom: 14px; font-weight: 600; }
+  aside ol { list-style: none; margin: 0; padding: 0; }
+  aside li { margin: 0 0 3px; }
+  aside a { display: block; padding: 5px 10px; font-size: 13.5px; color: var(--ink-soft); text-decoration: none; border-left: 2px solid transparent; line-height: 1.5; border-radius: 0 3px 3px 0; }
+  aside a:hover { color: var(--accent); background: var(--accent-soft); border-left-color: var(--accent); }
+  aside .sub a { padding-left: 22px; font-size: 12.5px; color: var(--ink-light); }
+  main { flex: 1; min-width: 0; padding: 40px 44px 100px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 26px; margin-bottom: 40px; }
+  header .kicker { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 12px; letter-spacing: .2em; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+  h1 { font-size: 30px; line-height: 1.35; margin: 0 0 12px; font-weight: 700; letter-spacing: .01em; }
+  header .meta { font-size: 13.5px; color: var(--ink-light); font-family: -apple-system, "PingFang SC", sans-serif; }
+  header .abstract { margin-top: 18px; padding: 14px 18px; background: var(--line-soft); border-left: 3px solid var(--ink-light); font-size: 15px; color: var(--ink-soft); }
+  h2 { font-size: 22px; margin: 56px 0 18px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); font-weight: 700; letter-spacing: .01em; }
+  h2 .num { color: var(--accent); margin-right: 10px; font-family: -apple-system, sans-serif; font-size: 19px; }
+  h3 { font-size: 17.5px; margin: 34px 0 12px; font-weight: 700; color: var(--ink); }
+  h3::before { content: "▍"; color: var(--accent); margin-right: 6px; font-size: 14px; }
+  h4 { font-size: 15px; margin: 24px 0 10px; font-weight: 700; color: var(--blue); font-family: -apple-system, "PingFang SC", sans-serif; letter-spacing: .04em; }
+  p { margin: 0 0 14px; }
+  .concl { margin: 16px 0 22px; padding: 18px 20px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 4px 4px 0; }
+  .concl .tag { display: inline-block; font-family: -apple-system, sans-serif; font-size: 11.5px; letter-spacing: .16em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  .concl p:last-child { margin-bottom: 0; }
+  .note { margin: 18px 0; padding: 15px 18px; background: var(--warn-soft); border-left: 4px solid var(--warn); font-size: 15px; color: #5c4a1e; }
+  .note .tag { display: inline-block; font-family: -apple-system, sans-serif; font-size: 11.5px; letter-spacing: .16em; color: var(--warn); font-weight: 700; margin-bottom: 6px; }
+  .note p:last-child { margin-bottom: 0; }
+  .note ul { margin: 6px 0 0; }
+  .table-wrap { overflow-x: auto; margin: 20px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  caption { caption-side: top; text-align: left; font-size: 13px; color: var(--ink-light); margin-bottom: 8px; font-family: -apple-system, sans-serif; }
+  th, td { border: 1px solid var(--line); padding: 10px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--line-soft); font-weight: 700; font-size: 14px; font-family: -apple-system, "PingFang SC", sans-serif; }
+  tbody tr:nth-child(even) { background: #fcfcfd; }
+  mjx-container[display="true"] { margin: 18px 0 !important; }
+  .fml { overflow-x: auto; padding: 2px 0; }
+  ol.steps { margin: 16px 0; padding-left: 0; list-style: none; counter-reset: st; }
+  ol.steps > li { counter-increment: st; position: relative; padding-left: 40px; margin-bottom: 16px; }
+  ol.steps > li::before { content: counter(st); position: absolute; left: 0; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-family: -apple-system, sans-serif; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .step-label { font-weight: 700; display: block; margin-bottom: 4px; }
+  ul.dash { margin: 12px 0; padding-left: 20px; }
+  ul.dash li { margin-bottom: 8px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13.5px; }
+  .exercise { margin: 22px 0; padding: 20px 22px; border: 1px solid var(--line); border-top: 3px solid var(--blue); background: #fcfdfe; border-radius: 0 0 4px 4px; }
+  .exercise .tag { display: inline-block; font-family: -apple-system, sans-serif; font-size: 11.5px; letter-spacing: .16em; color: var(--blue); font-weight: 700; margin-bottom: 10px; }
+  .exercise p:last-child { margin-bottom: 0; }
+  strong { font-weight: 700; color: #000; }
+  .hl { background: linear-gradient(transparent 62%, #ffe9a8 62%); padding: 0 1px; }
+  pre {
+    margin: 16px 0; padding: 14px 16px; background: var(--code-bg);
+    border: 1px solid var(--line); border-radius: 4px; overflow-x: auto;
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 13.5px; line-height: 1.7;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-light); font-family: -apple-system, sans-serif; line-height: 1.9; }
+  @media (max-width: 900px) {
+    aside { display: none; }
+    main { padding: 26px 20px 70px; box-shadow: none; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 19px; margin-top: 42px; }
+    body { font-size: 16px; }
+  }
+  @media print {
+    aside { display: none; }
+    body { background: #fff; }
+    main { box-shadow: none; padding: 0; }
+    h2 { page-break-after: avoid; }
+    .exercise, .note, .concl { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside>
+  <div class="toc-title">目录</div>
+  <ol>
+    <li><a href="#s1">一 · 闭区间写法</a></li>
+    <li class="sub"><a href="#s1-1">1.1 三个边界操作的来历</a></li>
+    <li class="sub"><a href="#s1-2">1.2 为什么不会死循环</a></li>
+    <li><a href="#s2">二 · 三种区间语义对照</a></li>
+    <li><a href="#s3">三 · 待做练习</a></li>
+  </ol>
+</aside>
+
+<main>
+<header>
+  <div class="kicker">算法模板 · 专题整理</div>
+  <h1>二分查找：区间语义、边界与循环不变式</h1>
+  <div class="meta">2026 年 12 月 13 日 &nbsp;·&nbsp; 共 3 个知识点 &nbsp;·&nbsp; 示例文档</div>
+  <div class="abstract">
+    二分写错的根源几乎从不是"思路不对"，而是<strong>区间语义没定死</strong>：同一个 <code>mid</code>，在闭区间、半开区间、开区间里对应三种不同的收缩方式。这篇只讲一件事：<span class="hl">先声明区间，再让每个边界操作从语义推出来</span>。
+  </div>
+</header>
+
+<!-- ========== 一 ========== -->
+<h2 id="s1"><span class="num">一</span>闭区间写法</h2>
+
+<h3 id="s1-1">1.1 三个边界操作的来历</h3>
+
+<div class="concl">
+  <div class="tag">结论</div>
+  <p>若约定搜索范围是闭区间 $[lo, hi]$，则循环条件必须是 <code>lo &lt;= hi</code>，命中后收缩为 $lo=mid+1$ 与 $hi=mid-1$：</p>
+  <div class="fml">
+    $$[lo,hi]\ \text{为空}\iff lo>hi;\qquad mid=\left\lfloor\frac{lo+hi}{2}\right\rfloor$$
+  </div>
+  <p>三个操作不是背下来的，而是"区间为空 ⇔ 左端越过右端"这条定义推出来的。</p>
+</div>
+
+<h4>破题路线</h4>
+<p>闭区间的语义是<strong>两端都还在候选集里</strong>。于是：候选集为空的条件是左端跑到右端右边；而 <code>mid</code> 已经被检查过，下一轮必须把它排除，所以两个边界都要跨过它。</p>
+<pre><code>def search(a, target):
+    lo, hi = 0, len(a) - 1          # 闭区间
+    while lo &lt;= hi:                  # 区间非空
+        mid = lo + (hi - lo) // 2    # 防溢出
+        if a[mid] == target:
+            return mid
+        if a[mid] &lt; target:
+            lo = mid + 1             # 排除 mid
+        else:
+            hi = mid - 1             # 排除 mid
+    return -1</code></pre>
+
+<h4>注意事项</h4>
+<div class="note">
+  <div class="tag">易错</div>
+  <ul class="dash">
+    <li><strong>把 <code>hi = mid</code> 写进闭区间</strong>会死循环：<code>mid</code> 没有被排除，下一轮区间不变。</li>
+    <li><code>mid = (lo + hi) // 2</code> 在 32 位整数下会溢出，统一写 <code>lo + (hi - lo) // 2</code>。</li>
+    <li>循环结束时 <code>lo</code> 是第一个大于目标的位置，<code>hi</code> 是最后一个小于目标的位置——这个结论只在闭区间写法里成立。</li>
+  </ul>
+</div>
+
+<h4>解题步骤</h4>
+<ol class="steps">
+  <li><span class="step-label">先写区间注释</span>
+    在函数第一行注明 <code># [lo, hi]</code>。后面每一行都要能对上这个注释。
+  </li>
+  <li><span class="step-label">由语义推循环条件</span>
+    闭区间空的条件是 $lo>hi$，所以条件是 <code>lo &lt;= hi</code>；写成 <code>lo &lt; hi</code> 会漏掉单个元素的区间。
+  </li>
+  <li><span class="step-label">由"已检查"推收缩</span>
+    <code>mid</code> 已比较过，必定排除：<code>lo = mid + 1</code> 或 <code>hi = mid - 1</code>，两者都跨过 <code>mid</code>。
+  </li>
+</ol>
+
+<h4>知识点睛</h4>
+<p>可迁移的判读：<strong>先写区间注释，再写循环条件，最后写收缩</strong>。三步都从同一个语义推出来，任何一步对不上，说明语义选错了，而不是"边界写错了"。</p>
+
+<!-- ---------- 1.2 ---------- -->
+<h3 id="s1-2">1.2 为什么不会死循环</h3>
+
+<div class="concl">
+  <div class="tag">结论</div>
+  <p>死循环只有一个来源：<strong>本轮区间与下一轮区间完全相同</strong>。只要每轮至少排除一个元素（<code>mid</code> 本身），区间长度严格递减，循环必然终止。</p>
+  <div class="fml">
+    $$hi - lo\ \text{每轮至少减小}\ 1\ \Longrightarrow\ \text{终止}$$
+  </div>
+</div>
+
+<h4>反例对照</h4>
+<div class="table-wrap">
+  <table>
+    <caption>同一个 mid，三种写法的收缩方式与后果</caption>
+    <thead>
+      <tr><th style="width:30%">写法</th><th style="width:38%">收缩</th><th>结果</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>lo = mid + 1</code></td><td>排除 <code>mid</code></td><td>正确</td></tr>
+      <tr><td><code>lo = mid</code></td><td>未排除 <code>mid</code></td><td>当 <code>hi = lo + 1</code> 时 <code>mid = lo</code>，区间不变 → 死循环</td></tr>
+      <tr><td><code>hi = mid</code></td><td>排除 <code>mid</code> 及其右侧</td><td>仅在半开区间语义下正确</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========== 二 ========== -->
+<h2 id="s2"><span class="num">二</span>三种区间语义对照</h2>
+
+<div class="concl">
+  <div class="tag">结论</div>
+  <p>三种写法都能对，但<strong>不能混用</strong>。选一种，然后让所有边界操作服从它：</p>
+  <div class="fml">
+    $$[lo,hi):\ lo \lt hi;\qquad (lo,hi):\ lo+1 \lt hi;\qquad [lo,hi]:\ lo \le hi$$
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <caption>先定语义，再抄模板——不要凭记忆混搭</caption>
+    <thead>
+      <tr><th style="width:22%">区间</th><th style="width:34%">循环条件与收缩</th><th>循环结束后</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>闭区间 $[lo,hi]$</td>
+        <td><code>lo &lt;= hi</code>；<code>lo = mid+1</code> / <code>hi = mid-1</code></td>
+        <td>无命中，返回 −1</td>
+      </tr>
+      <tr>
+        <td>半开 $[lo,hi)$</td>
+        <td><code>lo &lt; hi</code>；<code>lo = mid+1</code> / <code>hi = mid</code></td>
+        <td><code>lo</code> 即第一个不小于目标的插入点</td>
+      </tr>
+      <tr>
+        <td>开区间 $(lo,hi)$</td>
+        <td><code>lo + 1 &lt; hi</code>；<code>lo = mid</code> / <code>hi = mid</code></td>
+        <td>两端是哨兵，答案在 <code>hi</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>半开写法最适合做"查找插入位置"这类题，因为循环结束时 <code>lo</code> 天然就是答案，不需要额外的 if 分支。</p>
+
+<!-- ========== 练习 ========== -->
+<h2 id="s3"><span class="num">三</span>待做练习</h2>
+
+<div class="exercise">
+  <div class="tag">练习 1 · 半开区间</div>
+  <p>给定一个旋转过的升序数组（如 <code>[4,5,6,7,0,1,2]</code>），用半开区间写法求最小元素。</p>
+  <p>（1）写出区间注释、循环条件与收缩方式。</p>
+  <p>（2）为什么这里用 <code>hi = mid</code> 而不是 <code>hi = mid - 1</code>？</p>
+  <p>（3）若改成闭区间写法，结束条件与返回值要怎么改？</p>
+</div>
+
+<footer>
+  <p><strong>说明</strong>：本文是 <code>qwen-doc</code> 技能的示例文档，用于演示版式与组件，不针对具体考试。公式使用 MathJax 渲染，需联网加载；若离线打开，公式会显示为 LaTeX 源码。</p>
+  <p>整理范围：二分查找的区间语义、边界操作、循环不变式与三种写法对照。</p>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
